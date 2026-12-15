@@ -1,0 +1,14 @@
+{
+  "name": "commerce-study",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "موقع مذاكرة لكلية تجارة — ملخصات وأسئلة بإجاباتها",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs --out _preview --examples"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
