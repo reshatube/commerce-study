@@ -135,7 +135,7 @@
 
   setStatus('بنجهّز البحث…');
 
-  var PARTS = ['search-index.json', 'search-index-2.json'];
+  var PARTS = ['search-index.json', 'search-index-2.json', 'search-index-3.json'];
   Promise.all(
     PARTS.map(function (f) {
       return fetch(f, { cache: 'force-cache' })
