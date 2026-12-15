@@ -33,7 +33,7 @@
 
 <div class="page-head print-head">
   <h1>إحصاء تطبيقي</h1>
-  <p class="meta-line">كلية التجارة، جامعة العاصمة · 2 دروس · 7 أسئلة</p>
+  <p class="meta-line">كلية التجارة، جامعة العاصمة · 3 دروس · 9 أسئلة</p>
   <button class="btn no-print" type="button" data-print>طباعة</button>
 </div>
 
@@ -108,6 +108,33 @@
       <div class="print-a"><p><strong>الحل:</strong></p>
 <ul><li><strong>مع الإرجاع</strong>: عدد العينات = N^n = 5² = <strong>25 عينة</strong> (المفردة ممكن تتكرر).</li><li><strong>بدون إرجاع</strong>: عدد العينات = N C n = 5C2 = <strong>10 عينات</strong> (من غير تكرار).</li></ul>
 <p>ولاحظ إن السحب مع الإرجاع هو المقرر، وده اللي عليه قوانين توزيع معاينة المتوسط.</p></div>
+    </li>
+  </ol>
+</section>
+<section class="print-lesson">
+  <h2><span class="print-num">3.</span> المحاضرة التالتة: توزيع المعاينة للنسبة</h2>
+  <div class="print-summary"><p>المحاضرة التالتة تكمّل توزيعات المعاينة، وبتشرح <strong>توزيع المعاينة للنسبة</strong>.</p>
+<p><strong>١) معالم النسبة في المجتمع</strong></p>
+<ul><li><strong>p</strong> = عدد المفردات اللي فيها الصفة ÷ حجم المجتمع.</li><li>الانحراف المعياري للنسبة: <strong>σp = √(p(1 − p))</strong>.</li><li>ولما p تبقى غير معلومة بنستخدم النسبة في العينة <strong>p̂</strong>.</li></ul>
+<p><strong>٢) توزيع المعاينة للنسبة</strong></p>
+<ul><li><strong>متوسط التوزيع</strong>: μp̂ = p (يعني متوسط نسب العينات = نسبة المجتمع).</li><li><strong>التباين</strong> في حالة المجتمع غير محدود (سحب مع الإرجاع): <strong>σ²p̂ = σ²p ÷ n</strong>، وطبعًا σ²p = p(1 − p).</li><li><strong>الخطأ المعياري</strong>: <strong>σp̂ = σp ÷ √n = √(p(1 − p) ÷ n)</strong>.</li><li>وبنحسب التوزيع من جدول: العمود p̂ والتكرارات وp̂ × pr(p̂) وp̂² × pr(p̂)، وبعدها التباين = مجموع (p̂² × pr) − (المتوسط)².</li></ul></div>
+  
+  <ol class="print-qa">
+    <li>
+      <p class="print-q">مثال (1-8): مجتمع يتكون من أرقام 11 و12 و13 و14 و15، والمتغير العشوائي هو نسبة الأعداد الفردية، وسُحبت عينات حجمها مفردتين. المطلوب: (1) إيجاد توزيع المعاينة لنسبة الأعداد الفردية إذا كان السحب مع الإرجاع، (2) تحقيق العلاقة بين معالم التوزيع ومعالم المجتمع الأصلي.</p>
+      <div class="print-a"><p><strong>الحل كما في الملف:</strong></p>
+<p><strong>N = 5، n = 2</strong> → عدد العينات الممكن سحبها = N^n = 5² = <strong>25 عينة</strong>.</p>
+<p><strong>توزيع المعاينة للنسبة</strong> (نسبة الأعداد الفردية في كل عينة):</p>
+<ul><li>p̂ = <strong>0</strong> → تكرارات <strong>4</strong></li><li>p̂ = <strong>1/2</strong> → تكرارات <strong>12</strong></li><li>p̂ = <strong>1</strong> → تكرارات <strong>9</strong></li><li>المجموع <strong>25</strong> ✓</li></ul>
+<p><strong>معالم المجتمع:</strong></p>
+<ul><li>الأعداد الفردية في المجتمع = 3 (11، 13، 15) من 5 → <strong>p = 3 ÷ 5 = 0.6</strong>.</li><li>σp = √(p(1 − p)) = √(0.6 × 0.4) = √0.24 = <strong>0.49</strong>.</li></ul>
+<p><strong>معالم توزيع المعاينة:</strong></p>
+<ul><li>متوسط التوزيع: <strong>μp̂ = 0.6</strong> (نفس p).</li><li>التباين: <strong>σ²p̂ = 0.48 − 0.36 = 0.12</strong>، والخطأ المعياري <strong>σp̂ = √0.12 = 0.346</strong>.</li><li>والتحقق: σ²p̂ = σ²p ÷ n = 0.24 ÷ 2 = <strong>0.12</strong> ✓</li></ul></div>
+    </li>
+    <li>
+      <p class="print-q">مجتمع فيه 40% من مفرداته لها صفة معينة، وسُحبت عينة حجمها n = 100. احسب الخطأ المعياري لتوزيع المعاينة للنسبة.</p>
+      <div class="print-a"><p><strong>الحل:</strong></p>
+<ul><li>σ²p = p(1 − p) = 0.40 × 0.60 = <strong>0.24</strong></li><li>σ²p̂ = σ²p ÷ n = 0.24 ÷ 100 = <strong>0.0024</strong></li><li>σp̂ = √0.0024 = <strong>0.049</strong> تقريبًا.</li></ul></div>
     </li>
   </ol>
 </section>
