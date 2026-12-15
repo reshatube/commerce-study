@@ -354,6 +354,22 @@ img {
 /* قائمة الدروس                                                      */
 /* ---------------------------------------------------------------- */
 
+.group-head {
+  margin: 26px 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+.print-group {
+  margin: 26px 0 10px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+
 .lessons {
   display: grid;
   gap: 10px;
