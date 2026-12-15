@@ -135,13 +135,23 @@
 
   setStatus('بنجهّز البحث…');
 
-  fetch('search-index.json', { cache: 'force-cache' })
-    .then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.json();
+  var PARTS = ['search-index.json', 'search-index-2.json'];
+  Promise.all(
+    PARTS.map(function (f) {
+      return fetch(f, { cache: 'force-cache' })
+        .then(function (r) {
+          return r.ok ? r.json() : [];
+        })
+        .catch(function () {
+          return [];
+        });
     })
-    .then(function (data) {
-      index = Array.isArray(data) ? data : [];
+  )
+    .then(function (parts) {
+      index = parts.reduce(function (acc, part) {
+        return acc.concat(Array.isArray(part) ? part : []);
+      }, []);
+      if (!index.length) throw new Error('empty index');
       ready = true;
       render();
     })
