@@ -507,7 +507,12 @@ function buildIndex(subjects) {
       h: norm([s.title, s.description, s.term].join(' ')),
     });
     for (const l of s.lessons) {
-      const plain = l.summary.replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
+      const plain = l.summary
+        .replace(/^\s*[-*•]\s+/gm, '')
+        .replace(/^\s*\d+[.)]\s+/gm, '')
+        .replace(/[*`]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
       items.push({
         t: l.title,
         u: l.url,
