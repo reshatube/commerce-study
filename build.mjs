@@ -245,7 +245,7 @@ ${body}
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p>إنشاء حسين</p>
+    <p>Created by Hussein</p>
     <p class="footer-fine">بدون إعلانات، وبدون تتبع.</p>
   </div>
 </footer>
