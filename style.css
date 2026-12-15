@@ -789,3 +789,21 @@ details.q .a ol:last-child {
     padding-top: 46px;
   }
 }
+
+/* جداول الملخصات */
+.table-wrap { overflow-x: auto; margin: 0.9em 0; -webkit-overflow-scrolling: touch; }
+.table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.table-wrap th, .table-wrap td {
+  border: 1px solid #d8d2c4;
+  padding: 0.45em 0.6em;
+  text-align: right;
+  vertical-align: top;
+  line-height: 1.6;
+}
+.table-wrap th { background: #f3efe6; font-weight: 700; }
+.table-wrap tr:nth-child(even) td { background: #fbf9f4; }
+@media print {
+  .table-wrap { overflow: visible; }
+  .table-wrap table { font-size: 10.5pt; }
+  .table-wrap th, .table-wrap td { border-color: #999; }
+}
