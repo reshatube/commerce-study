@@ -245,7 +245,7 @@ ${body}
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p>${esc(SITE)} — ملخصات وأسئلة من ملاحظات حسين الشخصية.</p>
+    <p>إنشاء حسين</p>
     <p class="footer-fine">بدون إعلانات، وبدون تتبع.</p>
   </div>
 </footer>
@@ -290,7 +290,7 @@ ${cards}
 
   const body = `<section class="hero">
   <h1>${esc(HEADING)}</h1>
-  <p class="lead">كل مادة بدروسها، وكل درس ملخصه وأسئلته بإجاباتها. من ملاحظاتي الشخصية، مرتبة عشان ترجع لها قبل الامتحان بسرعة.</p>
+  <p class="lead">كل مادة بدروسها، وكل درس ملخصه وأسئلته بإجاباته، مرتبة عشان ترجع لها قبل الامتحان بسرعة.</p>
   ${searchForm()}
 </section>
 
