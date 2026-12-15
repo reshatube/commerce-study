@@ -27,6 +27,7 @@ const WITH_EXAMPLES = argv.includes('--examples');
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
 const SITE = String(config.siteName || 'مذاكرة تجارة');
 const TAGLINE = String(config.siteTagline || '');
+const HEADING = String(config.siteHeading || 'ملخصات وأسئلة لكلية التجارة');
 const BASE = String(config.baseUrl || '').replace(/\/+$/, '');
 
 const notes = [];
@@ -288,7 +289,7 @@ ${cards}
   </div>`;
 
   const body = `<section class="hero">
-  <h1>ملخصات وأسئلة لكلية التجارة</h1>
+  <h1>${esc(HEADING)}</h1>
   <p class="lead">كل مادة بدروسها، وكل درس ملخصه وأسئلته بإجاباتها. من ملاحظاتي الشخصية، مرتبة عشان ترجع لها قبل الامتحان بسرعة.</p>
   ${searchForm()}
 </section>
@@ -299,8 +300,8 @@ ${list}
 </section>`;
 
   return shell({
-    title: '',
-    desc: 'ملخصات وأسئلة امتحانات لكلية التجارة — جامعة العاصمة. كل درس بملخصه وأسئلته بإجاباته.',
+    title: HEADING,
+    desc: `${HEADING} — ملخصات وأسئلة بإجاباتها لكلية التجارة، جامعة العاصمة.`,
     canonicalPath: 'index.html',
     body,
     current: 'home',
