@@ -8,4 +8,24 @@
     <loc>https://reshatube.github.io/commerce-study/search.html</loc>
     <priority>0.3</priority>
   </url>
+  <url>
+    <loc>https://reshatube.github.io/commerce-study/subject-cost-1.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://reshatube.github.io/commerce-study/print-cost-1.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://reshatube.github.io/commerce-study/lesson-cost-1-1.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://reshatube.github.io/commerce-study/lesson-cost-1-2.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.7</priority>
+  </url>
 </urlset>
