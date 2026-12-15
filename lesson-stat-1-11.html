@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المحاضرة الحادية عشرة: الانحدار الخطي البسيط (طريقة المربعات الصغرى) — إحصاء تطبيقي | على ريشة</title>
+<meta name="description" content="المحاضرة الحادية عشرة: الانحدار الخطي البسيط (طريقة المربعات الصغرى) من مادة إحصاء تطبيقي: ملخص الدرس وسؤال واحد بإجاباتها.">
+<link rel="canonical" href="https://reshatube.github.io/commerce-study/lesson-stat-1-11.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="على ريشة">
+<meta property="og:title" content="المحاضرة الحادية عشرة: الانحدار الخطي البسيط (طريقة المربعات الصغرى) — إحصاء تطبيقي">
+<meta property="og:description" content="المحاضرة الحادية عشرة: الانحدار الخطي البسيط (طريقة المربعات الصغرى) من مادة إحصاء تطبيقي: ملخص الدرس وسؤال واحد بإجاباتها.">
+<meta property="og:url" content="https://reshatube.github.io/commerce-study/lesson-stat-1-11.html">
+<meta name="theme-color" content="#f6f4ee">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">على ريشة</a>
+    <nav class="nav">
+      <a href="index.html">المواد</a>
+      <a href="search.html">بحث</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<nav class="crumbs" aria-label="مسار التصفح">
+  <a href="index.html">المواد</a> <span class="sep">/</span> <a href="subject-stat-1.html">إحصاء تطبيقي</a> <span class="sep">/</span> <span>المحاضرة الحادية عشرة: الانحدار الخطي البسيط (طريقة المربعات الصغرى)</span>
+</nav>
+
+<div class="page-head">
+  <h1>المحاضرة الحادية عشرة: الانحدار الخطي البسيط (طريقة المربعات الصغرى)</h1>
+  <p class="meta-line">إحصاء تطبيقي · الدرس 11 من 11</p>
+</div>
+
+<article class="summary">
+<p>المحاضرة الحادية عشرة تبدأ <strong>الباب السادس: الانحدار الخطي البسيط</strong>.</p>
+<p><strong>١) نموذج الانحدار</strong> <strong>y = β₀ + β₁x + ε</strong></p>
+<ul><li><strong>β₀</strong>: الجزء المقطوع من المحور الرأسي y، وهو يعكس قيمة المتغير التابع في حالة عدم وجود تأثير للمتغير المستقل x، أي في حالة x = 0.</li><li><strong>β₁</strong>: ميل الخط المستقيم، ويعكس مقدار التغير في y إذا تغيرت x بمقدار وحدة واحدة.</li><li><strong>ε</strong>: الخطأ العشوائي، ويعبّر عن الفرق بين القيمة المشاهدة y والقيمة المقدّرة ŷ.</li></ul>
+<p><strong>٢) القيمة المقدّرة والخطأ</strong></p>
+<ul><li>القيمة المقدّرة: <strong>ŷ = β̂₀ + β̂₁x</strong></li><li>الخطأ: <strong>ε̂ = y − (β̂₀ + β̂₁x)</strong></li></ul>
+<p><strong>٣) طريقة المربعات الصغرى (Least squares method)</strong> إذا تبيّن من شكل الانتشار وجود علاقة خطية بين المتغيرين، يتم توفيق منحنى تقريبي للبيانات في شكل خط مستقيم يمر بأكبر عدد ممكن من النقاط، أي أنه يستطيع تفسير أكبر قدر ممكن من العلاقة بين (x, y). وتقدّم طريقة المربعات الصغرى أفضل منحنى تقريبي لأنها تهدف إلى تصغير مجموع مربعات الأخطاء: <strong>Minimize Σε̂ᵢ² = Σ(yᵢ − β̂₀ − β̂₁xᵢ)²</strong> حيث minimiz تعني تصغير، وn حجم العينة، وxᵢ قياس المتغير المستقل للمشاهدة رقم i، وi = 1, 2, …, n.</p>
+<p><strong>٤) تقديرات معاملات الانحدار</strong></p>
+<ul><li><strong>β̂₁ = [nΣxy − (Σx)(Σy)] ÷ [nΣx² − (Σx)²]</strong></li><li><strong>β̂₀ = ȳ − β̂₁x̄</strong></li></ul>
+<p>حيث x̄ الوسط الحسابي للمتغير المستقل (x̄ = Σx ÷ n)، وȳ الوسط الحسابي للمتغير التابع (ȳ = Σy ÷ n).</p>
+<p><strong>٥) معادلة الانحدار المقدّرة</strong> <strong>ŷ = β̂₀ + β̂₁x</strong> وباستخدامها يمكن تقدير قيمة المتغير التابع y بمعلومية قيمة المتغير المستقل x، وتُعرف بتقدير معادلة انحدار y على x.</p>
+
+</article>
+
+<section class="qa">
+  <div class="qa-head">
+    <h2>أسئلة وأجوبة</h2>
+    <button class="btn no-print" type="button" data-print>طباعة</button>
+  </div>
+  <details class="q">
+    <summary><span class="q-num">سؤال 1</span><span class="q-text">مثال (6-1): فيما يلي بيانات عن الدخل اليومي (x) بالجنيه والإنفاق اليومي (y) بالجنيه لعينة من 10 عمال:
+الدخل x: 10، 11، 14، 15، 20، 25، 46، 50، 59، 70
+الإنفاق y: 10، 10، 12، 12، 13، 13، 19، 15، 16، 20
+والمطلوب: (1) رسم شكل الانتشار مع توضيح توقعاتك لشكل العلاقة، (2) حساب معامل الارتباط الخطي بين الدخل اليومي والإنفاق اليومي وتحديد اتجاه العلاقة وقوتها، (3) تقدير معادلة انحدار الإنفاق اليومي على الدخل اليومي مع تفسير القيم المقدّرة، (4) إيجاد القيمة المقدّرة للإنفاق اليومي إذا كان الدخل اليومي x = 50 جنيهًا.</span><span class="q-hint">إظهار الإجابة</span></summary>
+    <div class="a"><p><strong>الحل:</strong></p>
+<p><strong>١) شكل الانتشار:</strong> النقاط تتجه لأعلى مع زيادة الدخل، فمن المتوقع أن يكون للدخل اليومي أثر طردي (إيجابي) على مقدار الزيادة في الإنفاق اليومي.</p>
+<p><strong>٢) مجاميع الحساب</strong> (n = 10):</p>
+<ul><li>Σx = <strong>320</strong>، Σy = <strong>140</strong></li><li>Σxy = 100 + 110 + 168 + 180 + 260 + 325 + 874 + 750 + 944 + 1400 = <strong>5111</strong></li><li>Σx² = 100 + 121 + 196 + 225 + 400 + 625 + 2116 + 2500 + 3481 + 4900 = <strong>14664</strong></li><li>Σy² = 100 + 100 + 144 + 144 + 169 + 169 + 361 + 225 + 256 + 400 = <strong>2068</strong></li></ul>
+<p><strong>٣) معامل الارتباط:</strong> البسط = 5111 − (320 × 140) ÷ 10 = 5111 − 4480 = <strong>631</strong> المقام = √[(14664 − 320²/10) × (2068 − 140²/10)] = √(4424 × 108) = <strong>691.225</strong> r = 631 ÷ 691.225 = <strong>0.913</strong> بما أن r = 0.913 → الإشارة موجبة → <strong>علاقة طردية</strong>، والقيمة أكبر من 0.70 → <strong>قوية</strong>، وهذا يتفق مع شكل الانتشار للبيانات.</p>
+<p><strong>٤) معادلة الانحدار:</strong> x̄ = 320 ÷ 10 = <strong>32</strong>، ȳ = 140 ÷ 10 = <strong>14</strong> β̂₁ = [(10)(5111) − (320)(140)] ÷ [(10)(14664) − (320)²] = 6310 ÷ 44240 = <strong>0.1426</strong> β̂₀ = ȳ − β̂₁x̄ = 14 − (0.1426)(32) = <strong>9.4368</strong> إذن معادلة الانحدار المقدّرة هي: <strong>ŷ = 9.44 + 0.143x</strong></p>
+<ul><li><strong>9.44</strong>: الجزء المقطوع، أي الإنفاق اليومي المقدّر لو كان الدخل صفرًا.</li><li><strong>0.143</strong>: ميل الخط، أي أن زيادة الدخل اليومي بجنيه واحد تصاحبها زيادة في الإنفاق اليومي مقدارها 0.143 جنيه.</li></ul>
+<p><strong>٥) عند x = 50 جنيهًا:</strong> ŷ = 9.44 + 0.143 × 50 = <strong>16.59 جنيهًا</strong> (الإنفاق اليومي المقدّر).</p></div>
+  </details>
+</section>
+
+<nav class="lesson-nav no-print" aria-label="تنقل بين الدروس">
+  <a class="lesson-nav-link" href="lesson-stat-1-10.html"><span class="lesson-nav-dir">الدرس السابق</span><span>المحاضرة العاشرة: الارتباط الخطي البسيط (معامل ارتباط بيرسون)</span></a>
+  <span></span>
+</nav>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Created by Hussein</p>
+    <p class="footer-fine">بدون إعلانات، وبدون تتبع.</p>
+  </div>
+</footer>
+</body>
+</html>
