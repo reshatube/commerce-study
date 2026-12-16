@@ -554,6 +554,21 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://reshatube.github.io/commerce-study/print-stat-1-lectures-1.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://reshatube.github.io/commerce-study/print-stat-1-lectures-2.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://reshatube.github.io/commerce-study/print-stat-1-sections.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://reshatube.github.io/commerce-study/lesson-stat-1-1.html</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>0.7</priority>
@@ -605,6 +620,11 @@
   </url>
   <url>
     <loc>https://reshatube.github.io/commerce-study/lesson-stat-1-11.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://reshatube.github.io/commerce-study/lesson-stat-1-12.html</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>0.7</priority>
   </url>
