@@ -807,3 +807,18 @@ details.q .a ol:last-child {
   .table-wrap table { font-size: 10.5pt; }
   .table-wrap th, .table-wrap td { border-color: #999; }
 }
+
+/* ------------------------------------------------------------------ */
+/* مكان إعلان — مش بيظهر أي حاجة لحد ما معرّف الناشر يتحط              */
+/* ------------------------------------------------------------------ */
+.ad-slot {
+  margin: 32px auto;
+  max-width: 728px;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ad-slot ins { width: 100%; }
+@media print { .ad-slot { display: none; } }
