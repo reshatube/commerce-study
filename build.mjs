@@ -25,10 +25,30 @@ const OUT = path.resolve(ROOT, argOf('--out', '.'));
 const WITH_EXAMPLES = argv.includes('--examples');
 
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
-const SITE = String(config.siteName || 'مذاكرة تجارة');
+const SITE = String(config.siteName || 'على ريشة');
 const TAGLINE = String(config.siteTagline || '');
 const HEADING = String(config.siteHeading || 'ملخصات وأسئلة لكلية التجارة');
 const BASE = String(config.baseUrl || '').replace(/\/+$/, '');
+
+/* ------------------------------------------------------------------ */
+/* الإعلانات (Google AdSense) — كل حاجة بتتوقف على معرّف الناشر        */
+/* سيب adsenseClient فاضي = مفيش إعلانات ومفيش أي أثر في الصفحات.       */
+/* ------------------------------------------------------------------ */
+const ADS_CLIENT = String(config.adsenseClient || '').trim();
+const ADS_SLOT_HOME = String(config.adsenseSlotHome || '').trim();
+const ADS_SLOT_LESSON = String(config.adsenseSlotLesson || '').trim();
+const ADS_ON = /^ca-pub-\d{16}$/.test(ADS_CLIENT);
+
+function adsHead() {
+  if (!ADS_ON) return '';
+  return `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS_CLIENT}" crossorigin="anonymous"></script>\n`;
+}
+
+// مكان إعلان واحد بس. لو معرّف الناشر أو رقم الوحدة مش موجود، بيرجع فاضي خالص.
+function adSlot(placement, slotId) {
+  if (!ADS_ON || !slotId) return '';
+  return `<div class="ad-slot" data-placement="${placement}"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADS_CLIENT}" data-ad-slot="${slotId}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>`;
+}
 
 const notes = [];
 
@@ -52,11 +72,39 @@ function inline(s) {
     .replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 
+// شيل حرف الاختيار (أ/ب/ج/د أو رقم) من أول الإجابة
+const stripOptPrefix = (a) => {
+  const s = String(a || '');
+  const m = s.match(/^(\s*(?:\*\*)?)\s*(?:\(\s*([\u0621-\u064A]|\d{1,2})\s*\)|([\u0621-\u064A]|\d{1,2})\s*[\)\-\u2013])\s*/u);
+  return m ? m[1] + s.slice(m[0].length) : s;
+};
+
 function mdLite(src) {
   const lines = String(src || '').replace(/\r\n/g, '\n').split('\n');
   const out = [];
   let para = [];
   let list = null;
+  let table = null;
+
+  // جداول ماركداون: | عمود | عمود |  +  صف فاصل |---|---|
+  const cellsOf = (line) =>
+    line.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map((c) => c.trim());
+  const isSepRow = (cells) => cells.length > 0 && cells.every((c) => /^:?-{2,}:?$/.test(c));
+  const flushTable = () => {
+    if (!table) return;
+    const rows = table.rows;
+    const hasHead = rows.length > 1 && isSepRow(rows[1]);
+    const head = hasHead
+      ? `<thead><tr>${rows[0].map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead>`
+      : '';
+    const body = rows
+      .filter((r, i) => !(hasHead && i === 1))
+      .slice(hasHead ? 1 : 0)
+      .map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`)
+      .join('');
+    if (head || body) out.push(`<div class="table-wrap"><table>${head}<tbody>${body}</tbody></table></div>`);
+    table = null;
+  };
 
   const flushPara = () => {
     if (para.length) {
@@ -78,9 +126,17 @@ function mdLite(src) {
       flushList();
       continue;
     }
+    if (line.startsWith('|')) {
+      flushPara();
+      flushList();
+      if (!table) table = { rows: [] };
+      table.rows.push(cellsOf(line));
+      continue;
+    }
     const bullet = line.match(/^[-*•]\s+(.*)$/);
     const numbered = line.match(/^\d+[.)]\s+(.*)$/);
     if (bullet) {
+      flushTable();
       flushPara();
       if (!list || list.tag !== 'ul') {
         flushList();
@@ -90,6 +146,7 @@ function mdLite(src) {
       continue;
     }
     if (numbered) {
+      flushTable();
       flushPara();
       if (!list || list.tag !== 'ol') {
         flushList();
@@ -98,9 +155,11 @@ function mdLite(src) {
       list.items.push(numbered[1]);
       continue;
     }
+    flushTable();
     flushList();
     para.push(line);
   }
+  flushTable();
   flushPara();
   flushList();
   return out.join('\n');
@@ -165,7 +224,7 @@ function normalizeSubject(data, label) {
     if (!ltitle) throw new Error(`${label}: الدرس رقم ${i + 1} من غير عنوان`);
 
     const questions = (Array.isArray(l.questions) ? l.questions : [])
-      .map((q) => ({ q: String(q.q || '').trim(), a: String(q.a || '').trim() }))
+      .map((q) => ({ q: String(q.q || '').trim(), a: stripOptPrefix(String(q.a || '').trim()) }))
       .filter((q) => {
         if (!q.q) {
           notes.push(`${label}: سؤال من غير نص في درس "${ltitle}" — اتخطى`);
@@ -186,9 +245,21 @@ function normalizeSubject(data, label) {
         .map((im) => ({ src: String(im.src || '').trim(), alt: String(im.alt || '').trim() }))
         .filter((im) => im.src),
       questions,
+      group: String(l.group || '').trim(),
       url: `lesson-${slug}-${id}.html`,
     };
   });
+
+  // per-group numbering: كل قسم بيبدأ من 1 لوحده
+  const groupTotals = {};
+  for (const l of lessons) groupTotals[l.group || ''] = (groupTotals[l.group || ''] || 0) + 1;
+  const groupSeen = {};
+  for (const l of lessons) {
+    const g = l.group || '';
+    groupSeen[g] = (groupSeen[g] || 0) + 1;
+    l.num = groupSeen[g];
+    l.groupCount = groupTotals[g];
+  }
 
   return {
     slug,
@@ -225,10 +296,13 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}
 <meta property="og:title" content="${esc(title || SITE)}">
 <meta property="og:description" content="${esc(desc)}">
 ${canonical ? `<meta property="og:url" content="${esc(canonical)}">` : ''}
-<meta name="theme-color" content="#f6f4ee">
+<meta name="theme-color" content="#144234">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
-</head>
+${adsHead()}</head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 <header class="site-header">
@@ -246,7 +320,7 @@ ${body}
 <footer class="site-footer">
   <div class="wrap">
     <p>Created by Hussein</p>
-    <p class="footer-fine">بدون إعلانات، وبدون تتبع.</p>
+    <p class="footer-fine">${ADS_ON ? 'بدون جمع بيانات شخصية.' : 'بدون إعلانات، وبدون تتبع.'} · <a href="privacy.html">سياسة الخصوصية</a></p>
   </div>
 </footer>
 </body>
@@ -294,6 +368,8 @@ ${cards}
   ${searchForm()}
 </section>
 
+${adSlot('home', ADS_SLOT_HOME)}
+
 <section class="section">
   <h2 class="section-title">المواد</h2>
 ${list}
@@ -308,21 +384,45 @@ ${list}
   });
 }
 
+const groupLabel = (g) => (g === 'sections' ? 'السكاشن' : g === 'lectures' ? 'المحاضرات' : g === 'exercises' ? 'تمارين محلولة' : '');
+
+function groupRuns(lessons) {
+  // كل جروب بيتجمع في رَن واحد مهما كان ترتيب الـ id، بترتيب أول ظهور للجروب
+  const order = [];
+  const map = new Map();
+  lessons.forEach((l, i) => {
+    const g = l.group || '';
+    if (!map.has(g)) {
+      map.set(g, { g, items: [] });
+      order.push(g);
+    }
+    map.get(g).items.push([l, i]);
+  });
+  return order.map((g) => map.get(g));
+}
+
 function buildSubject(s) {
   const lessons = s.lessons.length
-    ? `<ol class="lessons">
-${s.lessons
-  .map(
-    (l, i) => `  <li>
+    ? groupRuns(s.lessons)
+        .map((run) => {
+          const head = groupLabel(run.g) ? `<h2 class="group-head">${esc(groupLabel(run.g))}</h2>` : '';
+          const items = run.items
+            .map(
+              ([l, i]) => `  <li>
     <a href="${esc(l.url)}">
-      <span class="lesson-num">${i + 1}</span>
+      <span class="lesson-num">${l.num}</span>
       <span class="lesson-title">${esc(l.title)}</span>
       <span class="lesson-meta">${l.questions.length ? questionWord(l.questions.length) : 'ملخص'}</span>
     </a>
   </li>`
-  )
-  .join('\n')}
-</ol>`
+            )
+            .join('\n');
+          return `${head}
+<ol class="lessons">
+${items}
+</ol>`;
+        })
+        .join('\n')
     : `<div class="empty"><p class="empty-title">الدروس لسه</p><p>أول درس في المادة دي هيتضاف قريب.</p></div>`;
 
   const body = `<nav class="crumbs" aria-label="مسار التصفح">
@@ -375,8 +475,8 @@ function buildLesson(s, l, index) {
   </div>
 ${l.questions
   .map(
-    (q) => `  <details class="q">
-    <summary><span class="q-text">${inline(q.q)}</span><span class="q-hint">إظهار الإجابة</span></summary>
+    (q, i) => `  <details class="q">
+    <summary><span class="q-num">سؤال ${i + 1}</span><span class="q-text">${inline(q.q)}</span><span class="q-hint">إظهار الإجابة</span></summary>
     <div class="a">${mdLite(q.a)}</div>
   </details>`
   )
@@ -395,7 +495,7 @@ ${l.questions
 
 <div class="page-head">
   <h1>${esc(l.title)}</h1>
-  <p class="meta-line">${esc(s.title)} · الدرس ${index + 1} من ${s.lessons.length}</p>
+  <p class="meta-line">${esc(s.title)} · الدرس ${l.num} من ${l.groupCount}</p>
 </div>
 
 <article class="summary">
@@ -404,6 +504,8 @@ ${figures(l)}
 </article>
 
 ${qa}
+
+${adSlot('lesson', ADS_SLOT_LESSON)}
 
 ${nav}`;
 
@@ -415,11 +517,14 @@ ${nav}`;
   });
 }
 
-function buildPrint(s) {
-  const blocks = s.lessons
-    .map(
-      (l, i) => `<section class="print-lesson">
-  <h2><span class="print-num">${i + 1}.</span> ${esc(l.title)}</h2>
+function printGroupUrl(s, g) {
+  return `print-${s.slug}-${g}.html`;
+}
+
+function printLessonsHtml(run) {
+  return run.items
+    .map(([l, i]) => `<section class="print-lesson">
+  <h2><span class="print-num">${l.num}.</span> ${esc(l.title)}</h2>
   ${l.summary ? `<div class="print-summary">${mdLite(l.summary)}</div>` : ''}
   ${figures(l)}
   ${
@@ -436,9 +541,98 @@ ${l.questions
   </ol>`
       : ''
   }
-</section>`
-    )
+</section>`)
     .join('\n');
+}
+
+function buildPrintGroup(s, run, pageUrl, labelSuffix) {
+  const baseLabel = groupLabel(run.g) || s.title;
+  const label = labelSuffix ? `${baseLabel} — ${labelSuffix}` : baseLabel;
+  const body = `<nav class="crumbs no-print" aria-label="مسار التصفح">
+  <a href="index.html">المواد</a> <span class="sep">/</span> <a href="${esc(s.url)}">${esc(s.title)}</a> <span class="sep">/</span> <a href="${esc(s.printUrl)}">طباعة</a> <span class="sep">/</span> <span>${esc(label)}</span>
+</nav>
+
+<div class="page-head print-head">
+  <h1>${esc(s.title)} — ${esc(label)}</h1>
+  <p class="meta-line">${lessonWord(run.items.length)}</p>
+  <button class="btn no-print" type="button" data-print>طباعة</button>
+</div>
+
+<div class="print-body">
+<h2 class="print-group">${esc(label)}</h2>
+${printLessonsHtml(run)}
+</div>`;
+
+  return shell({
+    title: `طباعة ${s.title} — ${label}`,
+    desc: `نسخة للطباعة من ${s.title} — ${label}: الملخصات والأسئلة بإجاباتها.`,
+    canonicalPath: pageUrl || printGroupUrl(s, run.g),
+    body,
+    bodyClass: 'is-print',
+  });
+}
+
+// كل صفحة طباعة بتشيل 6 دروس بالكتير عشان تفضل أصغر من حد الرفع
+const PRINT_PAGE_MAX = 6;
+function printPages(s) {
+  const pages = [];
+  for (const run of groupRuns(s.lessons)) {
+    const label = groupLabel(run.g) || s.title;
+    const chunks = [];
+    for (let i = 0; i < run.items.length; i += PRINT_PAGE_MAX) chunks.push(run.items.slice(i, i + PRINT_PAGE_MAX));
+    if (chunks.length === 1) {
+      pages.push({ url: printGroupUrl(s, run.g), run, label, suffix: '' });
+      continue;
+    }
+    chunks.forEach((items, idx) => {
+      const first = items[0][0].num;
+      const last = items[items.length - 1][0].num;
+      pages.push({
+        url: `print-${s.slug}-${run.g}-${idx + 1}.html`,
+        run: { g: run.g, items },
+        label,
+        suffix: `جزء ${idx + 1} (${first}–${last})`,
+      });
+    });
+  }
+  return pages;
+}
+
+function buildPrint(s) {
+  const runs = groupRuns(s.lessons);
+  if (runs.length > 1) {
+    const links = printPages(s)
+      .map((pg) => {
+        const name = pg.suffix ? `${pg.label} — ${pg.suffix}` : pg.label;
+        return `  <li><a href="${esc(pg.url)}">${esc(name)}</a> <span class="meta-line">(${lessonWord(pg.run.items.length)})</span></li>`;
+      })
+      .join('\n');
+    const body = `<nav class="crumbs no-print" aria-label="مسار التصفح">
+  <a href="index.html">المواد</a> <span class="sep">/</span> <a href="${esc(s.url)}">${esc(s.title)}</a> <span class="sep">/</span> <span>طباعة</span>
+</nav>
+
+<div class="page-head print-head">
+  <h1>طباعة ${esc(s.title)}</h1>
+  <p class="meta-line">${s.term ? `${esc(s.term)} · ` : ''}${lessonWord(s.lessons.length)}${s.questions ? ` · ${questionWord(s.questions)}` : ''}</p>
+</div>
+
+<p class="lead">المادة مقسومة على أقسامها عشان كل صفحة تفضل قابلة للطباعة. اختار القسم اللي عايز تطبعه:</p>
+<ul class="print-parts">
+${links}
+</ul>`;
+
+    return shell({
+      title: `طباعة ${esc(s.title)}`,
+      desc: `نسخ الطباعة لمادة ${s.title} مقسومة على أقسامها.`,
+      canonicalPath: s.printUrl,
+      body,
+      bodyClass: 'is-print',
+    });
+  }
+
+  const run = runs[0] || { g: '', items: [] };
+  const head = groupLabel(run.g) ? `<h2 class="print-group">${esc(groupLabel(run.g))}</h2>` : '';
+  const blocks = `${head}\n${printLessonsHtml(run)}`;
 
   const body = `<nav class="crumbs no-print" aria-label="مسار التصفح">
   <a href="index.html">المواد</a> <span class="sep">/</span> <a href="${esc(s.url)}">${esc(s.title)}</a> <span class="sep">/</span> <span>طباعة</span>
@@ -493,6 +687,56 @@ function build404() {
   return shell({ title: 'الصفحة مش موجودة', desc: 'الصفحة مش موجودة.', body });
 }
 
+function buildPrivacy() {
+  const body = `<div class="page-head">
+  <h1>سياسة الخصوصية</h1>
+  <p class="lead">آخر تحديث: ديسمبر ٢٠٢٦</p>
+</div>
+
+<p>الصفحة دي بتوضّح إيه البيانات اللي بتتعامل معاها منصة «على ريشة» (الموقع وتطبيق أندرويد)، وإيه اللي مش بنعمله.</p>
+
+<h2>إيه اللي مش بنجمعه</h2>
+<ul>
+<li>مفيش تسجيل حساب ولا تسجيل دخول، فمفيش اسم ولا بريد إلكتروني ولا رقم تليفون بنطلبه.</li>
+<li>${ADS_ON ? 'مفيش أدوات تحليلات ولا تتبع من عندنا. الإعلانات اللي بتظهر جاية من Google AdSense، وتفاصيلها تحت.' : 'مفيش إعلانات، ومفيش أدوات تتبع أو تحليلات (زي Google Analytics أو إعلانات).'}</li>
+<li>مفيش بيع أو مشاركة لأي بيانات مع أي جهة.</li>
+</ul>
+
+<h2>إيه اللي بيتحفظ على جهازك</h2>
+<p>الموقع ممكن يحفظ تفضيلات عرض بسيطة في التخزين المحلي للمتصفح (زي فتح أو قفل الإجابات، أو آخر مادة فتحتها)، ودي بتفضل على جهازك ومش بتتبعت لأي حد.</p>
+
+<h2>البحث</h2>
+<p>البحث بيتم جوه متصفحك على فهرس بيحمّله الموقع نفسه، ومفيش كلمات بحث بتتبعت لأي خدمة خارجية.</p>
+
+${ADS_ON ? `<h2>الإعلانات</h2>
+<p>الموقع بيعرض إعلانات من Google AdSense عشان يغطي تكلفة الاستضافة وتجهيز المواد. Google ومزوّدو الإعلانات المعتمدون معاها ممكن يستخدموا ملفات تعريف ارتباط (cookies) عشان يعرضوا إعلانات على أساس زياراتك للموقع ده أو مواقع تانية.</p>
+<p>تقدر توقف الإعلانات المخصصة من إعدادات إعلانات Google: <a href="https://www.google.com/settings/ads" rel="noopener">google.com/settings/ads</a>، أو توقف ملفات تعريف الارتباط لمزوّدي إعلانات تالتين من <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info/choices</a>. إيقاف التخصيص مش بيمنع ظهور الإعلانات، بس بيخليها أقل ارتباطًا باهتماماتك.</p>
+<p>إحنا مش بنستلم ولا بنخزّن أي بيانات شخصية من الإعلانات، ومفيش بيع لبيانات.</p>` : ''}
+
+<h2>الاستضافة</h2>
+<p>الموقع مستضاف على GitHub Pages، ودي خدمة استضافة ممكن تسجّل بيانات تقنية تلقائية (زي عنوان IP ونوع المتصفح) لتشغيل الخدمة وحمايتها، ودي بتم وفق سياسة الخصوصية الخاصة بـ GitHub. إحنا مش بنوصل للسجلات دي ولا بنستخدمها.</p>
+
+<h2>تطبيق أندرويد</h2>
+<p>تطبيق أندرويد بيعرض نفس الموقع، ومش بيطلب أي أذونات (لا كاميرا، لا موقع، لا جهات اتصال، لا إشعارات)، ومش بيجمع أي بيانات إضافية.</p>
+
+<h2>الأطفال</h2>
+<p>المحتوى تعليمي لطلاب الجامعة، ومفيش أي جمع لبيانات شخصية من أي مستخدم في أي سن.</p>
+
+<h2>تغييرات على السياسة</h2>
+<p>لو حصل تغيير في الصفحة دي، بيتنشر هنا وبيتغيّر تاريخ آخر تحديث فوق.</p>
+
+<h2>التواصل</h2>
+<p>لأي سؤال عن الخصوصية، يمكن التواصل مع مطوّر التطبيق من خلال صفحة التطبيق على Google Play.</p>`;
+  return shell({
+    title: 'سياسة الخصوصية',
+    desc: ADS_ON
+      ? 'سياسة خصوصية منصة على ريشة: مفيش حسابات، والبيانات بتفضل على جهازك، وتفاصيل إعلانات Google AdSense وملفات تعريف الارتباط.'
+      : 'سياسة خصوصية منصة على ريشة: مفيش حسابات ولا إعلانات ولا تتبع، والبيانات بتفضل على جهازك.',
+    canonicalPath: 'privacy.html',
+    body,
+  });
+}
+
 /* ------------------------------------------------------------------ */
 /* فهرس البحث + sitemap                                                */
 /* ------------------------------------------------------------------ */
@@ -519,7 +763,7 @@ function buildIndex(subjects) {
         u: l.url,
         k: s.title,
         s: plain.slice(0, 170),
-        h: norm([l.title, l.summary, l.questions.map((q) => `${q.q} ${q.a}`).join(' ')].join(' ')),
+        h: norm([l.title, l.summary, l.questions.map((q) => `${q.q} ${q.a}`).join(' ')].join(' ')).slice(0, 4000),
       });
     }
   }
@@ -531,6 +775,8 @@ function buildSitemap(subjects, stamps) {
   for (const s of subjects) {
     urls.push({ u: s.url, p: 0.8, last: s.updated || stamps.get(s.file) });
     urls.push({ u: s.printUrl, p: 0.4, last: s.updated || stamps.get(s.file) });
+    const sRuns = groupRuns(s.lessons);
+    if (sRuns.length > 1) for (const pg of printPages(s)) urls.push({ u: pg.url, p: 0.3, last: s.updated || stamps.get(s.file) });
     for (const l of s.lessons) urls.push({ u: l.url, p: 0.7, last: s.updated || stamps.get(s.file) });
   }
   const entries = urls
@@ -587,14 +833,29 @@ function main() {
 
   writeOut('index.html', buildHome(subjects));
   writeOut('search.html', buildSearch());
+  writeOut('privacy.html', buildPrivacy());
   writeOut('404.html', build404());
-  writeOut('search-index.json', buildIndex(subjects));
+  // فهرس البحث مقسوم على ملفين: كل ملف أصغر من حد الرفع، والبحث بيقرا الاتنين
+  const idxItems = JSON.parse(buildIndex(subjects));
+  const third = Math.ceil(idxItems.length / 3);
+  writeOut('search-index.json', JSON.stringify(idxItems.slice(0, third)));
+  writeOut('search-index-2.json', JSON.stringify(idxItems.slice(third, third * 2)));
+  writeOut('search-index-3.json', JSON.stringify(idxItems.slice(third * 2)));
   writeOut('sitemap.xml', buildSitemap(subjects, stamps));
   writeOut('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
+  // ads.txt — placeholder لحد ما معرّف الناشر ييجي، وبعدها بيتولّد تلقائي
+  writeOut(
+    'ads.txt',
+    ADS_ON
+      ? `google.com, ${ADS_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`
+      : '# ads.txt — معرّف الناشر بيتحط هنا لما حساب AdSense يتفتح\n# بعد كده الملف بيتولّد تلقائي من site.config.json (adsenseClient)\n# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n'
+  );
 
   for (const s of subjects) {
     writeOut(s.url, buildSubject(s));
     writeOut(s.printUrl, buildPrint(s));
+    const printRuns = groupRuns(s.lessons);
+    if (printRuns.length > 1) for (const pg of printPages(s)) writeOut(pg.url, buildPrintGroup(s, pg.run, pg.url, pg.suffix));
     s.lessons.forEach((l, i) => writeOut(l.url, buildLesson(s, l, i)));
   }
 
