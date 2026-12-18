@@ -1,0 +1,3 @@
+# ads.txt — معرّف الناشر بيتحط هنا لما حساب AdSense يتفتح
+# بعد كده الملف بيتولّد تلقائي من site.config.json (adsenseClient)
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
