@@ -1,8 +1,11 @@
 {
-  "siteName": "مذاكرة تجارة",
+  "siteName": "على ريشة",
   "siteTagline": "ملخصات وأسئلة لكلية التجارة — جامعة العاصمة",
   "baseUrl": "https://reshatube.github.io/commerce-study",
   "lang": "ar",
   "dir": "rtl",
-  "siteHeading": "محاضرات وملخصات شعبة محاسبة انتظام"
+  "siteHeading": "محاضرات وملخصات شعبة محاسبة انتظام",
+  "adsenseClient": "",
+  "adsenseSlotHome": "",
+  "adsenseSlotLesson": ""
 }
