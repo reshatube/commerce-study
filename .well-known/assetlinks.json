@@ -1,8 +1,14 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.reshatube.twa",
-        "sha256_cert_fingerprints": ["FA:A2:18:A4:D6:56:48:59:6F:51:34:F1:FA:34:E8:88:23:72:09:8A:53:F3:AA:BA:0D:1A:B4:CD:86:24:10:97"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.reshatube.twa",
+      "sha256_cert_fingerprints": [
+        "CE:43:4A:05:63:4D:CD:54:FF:09:67:36:B3:93:18:6A:DB:89:AB:D8:EC:1C:7F:CD:37:B8:AE:BE:4D:4A:CB:9E"
+      ]
+    }
+  }
+]
