@@ -436,8 +436,6 @@ ${items}
   <p class="meta-line">${s.lessons.length ? lessonWord(s.lessons.length) : 'لسه فاضية'}${s.questions ? ` · ${questionWord(s.questions)}` : ''}${s.term ? ` · ${esc(s.term)}` : ''}</p>
 </div>
 
-${s.exam ? `<p class="exam-link"><a href="${esc(s.exam.url)}">${esc(s.exam.title)}</a></p>` : ''}
-
 <section class="section">
 ${lessons}
 </section>
@@ -770,56 +768,10 @@ function buildIndex(subjects) {
   return JSON.stringify(items);
 }
 
-function buildExam(exam) {
-  const qs = exam.questions
-    .map(
-      (q) => `<section class="exam-q" id="q${q.n}">
-  <h2 class="exam-q-head"><span class="q-num">سؤال ${q.n}</span> ${esc(q.title)}</h2>
-${mdLite(q.body)}
-</section>`
-    )
-    .join('\n');
-
-  const ans = exam.questions
-    .map(
-      (q) => `<section class="exam-a" id="a${q.n}">
-  <h3 class="exam-a-head"><span class="q-num">سؤال ${q.n}</span> ${esc(q.title)}</h3>
-${mdLite(q.answer)}
-</section>`
-    )
-    .join('\n');
-
-  const body = `<nav class="crumbs" aria-label="مسار التصفح">
-  <a href="index.html">المواد</a> <span class="sep">/</span> <a href="subject-${esc(exam.subjectSlug)}.html">${esc(exam.subjectTitle)}</a> <span class="sep">/</span> <span>امتحان تجريبى</span>
-</nav>
-
-<div class="page-head">
-  <h1>${esc(exam.title)}</h1>
-  ${exam.intro ? `<p class="lead">${esc(exam.intro)}</p>` : ''}
-</div>
-
-<section class="section exam-sheet">
-${qs}
-</section>
-
-<section class="section exam-answers" id="answers">
-  <h2 class="section-title">الإجابات</h2>
-${ans}
-</section>`;
-
-  return shell({
-    title: exam.title,
-    desc: `${exam.title} — ${exam.subjectTitle}: أسئلة بإجاباتها فى آخر الصفحة.`,
-    canonicalPath: exam.url,
-    body,
-  });
-}
-
 function buildSitemap(subjects, stamps) {
   const urls = [{ u: 'index.html', p: 1.0 }, { u: 'search.html', p: 0.3 }];
   for (const s of subjects) {
     urls.push({ u: s.url, p: 0.8, last: s.updated || stamps.get(s.file) });
-    if (s.exam) urls.push({ u: s.exam.url, p: 0.6, last: s.updated || stamps.get(s.file) });
     urls.push({ u: s.printUrl, p: 0.4, last: s.updated || stamps.get(s.file) });
     const sRuns = groupRuns(s.lessons);
     if (sRuns.length > 1) for (const pg of printPages(s)) urls.push({ u: pg.url, p: 0.3, last: s.updated || stamps.get(s.file) });
@@ -863,17 +815,6 @@ function main() {
     slugs.add(s.slug);
   }
 
-  // امتحانات تجريبية: exam-<slug>.json
-  const exams = fs
-    .readdirSync(ROOT)
-    .filter((f) => /^exam-.+\.json$/i.test(f))
-    .sort()
-    .map((f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')));
-  for (const ex of exams) {
-    const owner = subjects.find((x) => x.slug === ex.subjectSlug);
-    if (owner) owner.exam = { url: ex.url, title: ex.title };
-  }
-
   const stamps = new Map();
   for (const { label, full } of files) {
     stamps.set(label, fs.statSync(full).mtime.toISOString().slice(0, 10));
@@ -898,7 +839,6 @@ function main() {
   writeOut('search-index.json', JSON.stringify(idxItems.slice(0, third)));
   writeOut('search-index-2.json', JSON.stringify(idxItems.slice(third, third * 2)));
   writeOut('search-index-3.json', JSON.stringify(idxItems.slice(third * 2)));
-  for (const ex of exams) writeOut(ex.url, buildExam(ex));
   writeOut('sitemap.xml', buildSitemap(subjects, stamps));
   writeOut('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
   // ads.txt — placeholder لحد ما معرّف الناشر ييجي، وبعدها بيتولّد تلقائي
