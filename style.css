@@ -822,33 +822,3 @@ details.q .a ol:last-child {
 }
 .ad-slot ins { width: 100%; }
 @media print { .ad-slot { display: none; } }
-
-/* ------------------------------------------------------------------ */
-/* امتحان تجريبي                                                       */
-/* ------------------------------------------------------------------ */
-.exam-link {
-  margin: 18px 0 0;
-}
-.exam-link a {
-  display: inline-block;
-  padding: 10px 18px;
-  border: 1px solid var(--line, #d8d3c4);
-  border-radius: 999px;
-  text-decoration: none;
-  font-weight: 600;
-}
-.exam-q { margin: 0 0 34px; }
-.exam-q-head, .exam-a-head {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  flex-wrap: wrap;
-  margin: 0 0 12px;
-}
-.exam-answers {
-  margin-top: 40px;
-  border-top: 2px solid var(--line, #d8d3c4);
-  padding-top: 24px;
-}
-.exam-a { margin: 0 0 28px; }
-@media print { .exam-link { display: none; } }
